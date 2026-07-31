@@ -82,8 +82,17 @@ nonisolated public final class NavigationState: ObservableObject, @unchecked Sen
         dismissAction != nil
     }
 
+    /// True if the current ManagedNavigationStack or navigationDismissible was presented.
+    internal private(set) var wasPresented = false
+
     /// Dismissible function for this particular state object.
-    internal var dismissAction: DismissAction?
+    internal var dismissAction: DismissAction? {
+        didSet {
+            if dismissAction != nil {
+                wasPresented = true
+            }
+        }
+    }
 
     /// Navigation send publisher
     internal var publisher: PassthroughSubject<NavigationSendValues, Never> = .init()
@@ -166,11 +175,26 @@ nonisolated public final class NavigationState: ObservableObject, @unchecked Sen
         log(.lifecycle(.adding(child.id)))
     }
 
+    /// Removes any presented children
+    internal func onDismissRemovePresentedChildren() {
+        children.values.forEach {
+            if let child = $0.object {
+                removeChild(child)
+            }
+        }
+    }
+
     /// Removes a child state from a parent.
     internal func removeChild(_ child: NavigationState) {
+        guard let child = children.removeValue(forKey: child.id)?.object else {
+            return
+        }
         log(.lifecycle(.removing(child.id)))
-        children.removeValue(forKey: child.id)
+        child.children.removeAll()
         child.dismissAction = nil
+        if child.wasPresented {
+            NavigationState.current = self
+        }
     }
 
     /// Renames state for wrapped navigation stacks.

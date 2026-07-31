@@ -121,11 +121,11 @@ internal struct NavigationPresentationModifiers: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .sheet(item: $state.sheet) { (destination) in
+            .sheet(item: $state.sheet, onDismiss: { state.onDismissRemovePresentedChildren() }) { (destination) in
                 managedView(for: destination)
             }
             #if os(iOS) || os(tvOS) || os(watchOS)
-            .fullScreenCover(item: $state.cover) { (destination) in
+            .fullScreenCover(item: $state.cover, onDismiss: { state.onDismissRemovePresentedChildren() }) { (destination) in
                 managedView(for: destination)
             }
             #endif
