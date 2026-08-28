@@ -178,7 +178,7 @@ nonisolated public final class NavigationState: ObservableObject, @unchecked Sen
     /// Removes any presented children
     internal func onDismissRemovePresentedChildren() {
         children.values.forEach {
-            if let child = $0.object {
+            if let child = $0.object, child.wasPresented {
                 removeChild(child)
             }
         }
